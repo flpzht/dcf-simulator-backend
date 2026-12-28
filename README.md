@@ -64,6 +64,27 @@ npm run dev
 
 A API fica em `http://localhost:3001`. Teste com `curl http://localhost:3001/health`, que deve responder `{"status":"ok","database":"ok"}`.
 
+## Publicação
+
+A API publicada roda em `https://dcf-simulator-api.onrender.com`, com serviços de plano gratuito:
+
+- **Render** (Web Service Node): build `npm install`, start `npm run start`, health check em `/health` e deploy automático a cada push na `main`.
+- **Neon** (PostgreSQL): banco gerenciado, sem cartão e sem prazo de expiração.
+- **Front-end** na Vercel, que aponta para a API pela variável `VITE_API_URL`.
+
+Variáveis configuradas no Render (nunca no Git):
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | Conexão do Neon, terminada em `?sslmode=require`. Use o endereço direto, sem `-pooler` e sem `channel_binding`. |
+| `JWT_SECRET` | Segredo aleatório gerado na própria plataforma. |
+| `CORS_ORIGIN` | `https://dcf-simulator-frontend.vercel.app` |
+| `NODE_VERSION` | `22` |
+
+As migrations não rodam sozinhas no deploy. Para criar ou atualizar as tabelas no Neon, rode `npm run migrate` na sua máquina com `DATABASE_URL` apontando para o banco de produção (por exemplo, em uma variável de ambiente só daquele terminal).
+
+**Plano gratuito:** o Render hiberna a API depois de cerca de 15 minutos sem requisições, e o primeiro acesso seguinte leva até 1 minuto. O front mostra um aviso quando a resposta demora mais de 4 segundos. O Neon também pausa o banco quando ocioso e volta sozinho na próxima conexão.
+
 ## Scripts
 
 | Comando | O que faz |
@@ -165,6 +186,5 @@ Os testes de rotas que não tocam no banco rodam sempre. Os que usam o PostgreSQ
 
 ## Próximos passos
 
-- Deploy da API em uma VM com nginx e HTTPS.
 - Limite de tentativas de login (rate limiting).
 - Rotas para dados de mercado de empresas listadas, usadas pelo front nas próximas fases.
