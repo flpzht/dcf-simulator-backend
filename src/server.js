@@ -5,7 +5,12 @@ import { createPool } from './db/pool.js'
 
 const config = loadConfig(process.env)
 const pool = createPool(config.databaseUrl)
-const app = createApp({ db: pool, corsOrigins: config.corsOrigins })
+const app = createApp({
+  db: pool,
+  corsOrigins: config.corsOrigins,
+  jwtSecret: config.jwtSecret,
+  jwtExpiresIn: config.jwtExpiresIn,
+})
 
 const server = app.listen(config.port, () => {
   console.log(`API do simulador escutando na porta ${config.port}`)

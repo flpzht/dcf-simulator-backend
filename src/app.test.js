@@ -7,6 +7,7 @@ import { errorHandler } from './middlewares/errorHandler.js'
 
 const okDb = { query: vi.fn().mockResolvedValue({ rows: [] }) }
 const corsOrigins = ['http://localhost:5173']
+const jwtSecret = 'segredo-de-teste-com-mais-de-32-caracteres'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -14,7 +15,7 @@ afterEach(() => {
 
 describe('GET /health', () => {
   it('responde ok quando o banco atende a consulta', async () => {
-    const res = await request(createApp({ db: okDb, corsOrigins })).get('/health')
+    const res = await request(createApp({ db: okDb, corsOrigins, jwtSecret })).get('/health')
 
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ status: 'ok', database: 'ok' })
@@ -25,7 +26,7 @@ describe('GET /health', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const db = { query: vi.fn().mockRejectedValue(new Error('senha do banco errada')) }
 
-    const res = await request(createApp({ db, corsOrigins })).get('/health')
+    const res = await request(createApp({ db, corsOrigins, jwtSecret })).get('/health')
 
     expect(res.status).toBe(503)
     expect(res.body).toEqual({ status: 'error', database: 'indisponível' })
@@ -35,14 +36,14 @@ describe('GET /health', () => {
 
 describe('rotas desconhecidas e corpo inválido', () => {
   it('devolve 404 no formato padrão de erro', async () => {
-    const res = await request(createApp({ db: okDb, corsOrigins })).get('/nao-existe')
+    const res = await request(createApp({ db: okDb, corsOrigins, jwtSecret })).get('/nao-existe')
 
     expect(res.status).toBe(404)
     expect(res.body).toEqual({ message: 'Rota não encontrada: GET /nao-existe' })
   })
 
   it('devolve 400 quando o corpo não é um JSON válido', async () => {
-    const res = await request(createApp({ db: okDb, corsOrigins }))
+    const res = await request(createApp({ db: okDb, corsOrigins, jwtSecret }))
       .post('/health')
       .set('Content-Type', 'application/json')
       .send('{quebrado')
@@ -54,7 +55,7 @@ describe('rotas desconhecidas e corpo inválido', () => {
 
 describe('CORS', () => {
   it('autoriza a origem configurada', async () => {
-    const res = await request(createApp({ db: okDb, corsOrigins }))
+    const res = await request(createApp({ db: okDb, corsOrigins, jwtSecret }))
       .get('/health')
       .set('Origin', 'http://localhost:5173')
 
@@ -62,7 +63,7 @@ describe('CORS', () => {
   })
 
   it('não autoriza outra origem', async () => {
-    const res = await request(createApp({ db: okDb, corsOrigins }))
+    const res = await request(createApp({ db: okDb, corsOrigins, jwtSecret }))
       .get('/health')
       .set('Origin', 'https://site-qualquer.com')
 
