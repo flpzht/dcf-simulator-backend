@@ -18,6 +18,11 @@ export function errorHandler(err, _req, res, _next) {
     return res.status(400).json({ message: 'O corpo da requisição não é um JSON válido.' })
   }
 
+  // Corpo maior que o limite do express.json: o cliente enviou dados demais.
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'O corpo da requisição é grande demais.' })
+  }
+
   console.error(err)
   return res.status(500).json({ message: 'Erro interno do servidor.' })
 }
